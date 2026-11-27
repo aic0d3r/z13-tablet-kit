@@ -131,4 +131,5 @@ seconds for the display topology to settle, and external outputs stay under KDE'
 (pictured in the README) while the kit is running: live posture, health and folio status, the
 **Disable touchscreen on desktop**, **Disable touchscreen in laptop mode**, **Two-finger hold
 context menu** and **Keep scale across postures** toggles, the guarded folio-touchpad opt-in,
-and 1–5 **Scroll sensitivity** and **Scroll speed** sliders. `z13ctl-plus` persists the settings, and they apply without restarts.
+and 1–5 **Scroll sensitivity** and **Scroll speed** sliders. `z13ctl-plus` persists the
+settings, and they apply without restarts.

@@ -74,5 +74,5 @@ cd z13-tablet-kit
 
 This returns to laptop defaults (normal rotation, touchscreen on), re-enables the folio
 touchpad, and restores the on-screen keyboard mode recorded by the first `install.sh` run.
-Installs older than that record print a reminder to re-check it in System Settings. The OSK
+Older installs without that record print a reminder to re-check it in System Settings. The OSK
 package stays installed.
