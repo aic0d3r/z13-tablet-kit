@@ -79,7 +79,7 @@ keyboard, and a tablet on a TV is `desktop`.
 
 - **KDE Plasma 6 / Wayland** and systemd. GNOME isn't supported: posture, touch and OSK
   control go through KWin. (`z13ctl-plus` and `z13gui-plus` do run on GNOME.)
-- **[`z13ctl-plus`](https://github.com/aic0d3r/z13ctl-plus)** v2.2.1+ with its user socket
+- **[`z13ctl-plus`](https://github.com/aic0d3r/z13ctl-plus)** v2.7.0+ with its user socket
   enabled. Hard dependency; the AUR package pulls it in.
 - `iio-sensor-proxy` (auto-rotate), `python-evdev` (touch scroll, tablet-mode switch).
 - `plasma-keyboard` (Plasma 6.7, recommended) or `maliit-keyboard` (AUR, legacy).

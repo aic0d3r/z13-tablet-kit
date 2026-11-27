@@ -15,8 +15,8 @@ For other distros, or to run `master`.
 2. **`z13ctl-plus`** (hard dependency) from its release tarball:
 
    ```bash
-   wget https://github.com/aic0d3r/z13ctl-plus/releases/download/v2.2.1/z13ctl-plus_2.2.1_linux_amd64.tar.gz
-   tar xzf z13ctl-plus_2.2.1_linux_amd64.tar.gz
+   wget https://github.com/aic0d3r/z13ctl-plus/releases/download/v2.7.0/z13ctl-plus_2.7.0_linux_amd64.tar.gz
+   tar xzf z13ctl-plus_2.7.0_linux_amd64.tar.gz
    sudo install -Dm755 z13ctl-plus /usr/local/bin/z13ctl-plus
    sudo z13ctl-plus setup
    systemctl --user enable --now z13ctl-plus.socket z13ctl-plus.service
