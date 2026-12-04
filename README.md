@@ -8,10 +8,10 @@
 [![AUR](https://img.shields.io/aur/version/z13-tablet-kit)](https://aur.archlinux.org/packages/z13-tablet-kit)
 [![Tests](https://img.shields.io/badge/tests-offline%2C%20no%20hardware-brightgreen)](docs/INSTALL.md#verify)
 
-[Features](#features) •
-[Quick start](#quick-start) •
-[Posture model](#posture-model) •
-[Requirements](#requirements) •
+[Quick start](#quick-start) |
+[Posture model](#posture-model) |
+[Features](#features) |
+[Requirements](#requirements) |
 [Docs](#docs)
 
 </div>
@@ -19,34 +19,18 @@
 <img src="docs/z13gui-plus-tablet-kit.png" align="right" width="300"
      alt="Z13GUI+ Tablet Kit card in desktop posture: posture, health and keyboard folio status, toggles for disabling the touchscreen on desktop, two-finger hold context menu and keeping scale across postures, plus scroll sensitivity and speed sliders.">
 
-**Tablet mode for the 2025 ASUS ROG Flow Z13 (GZ302) on KDE Plasma 6 / Wayland.**
-It detects whether the Z13 is docked, in laptop mode or held as a tablet, and adapts touch,
-scale, rotation and the on-screen keyboard. No kernel patches.
+On the 2025 ASUS ROG Flow Z13 (GZ302), firmware advertises `SW_TABLET_MODE` over WMI without emitting events, so KDE Plasma 6 on Wayland stays stuck in desktop behavior. Plasma skips auto-rotate, opens the on-screen keyboard while the folio is attached, and lets a faulty folio touchpad move the cursor on its own.
 
-- **Posture detection:** desktop, laptop or tablet, live on plug/unplug.
-- **Tablet extras:** auto-rotate, on-screen keyboard, two-finger scroll and right-click.
-- **Folio fixes:** jumpy touchpad inhibited; keyboard never covers the folio.
-
-## Features
-
-- **Auto-rotate only in tablet mode** — via a virtual `SW_TABLET_MODE` switch the GZ302
-  firmware advertises but never emits.
-- **On-screen keyboard that never covers the folio** — on in tablet mode, off otherwise.
-- **Two-finger scroll in any app** — terminals, TUIs, browsers, document viewers.
-- **Touch right-click** — a two-finger hold opens a context menu (KDE Wayland has no touch
-  gesture for it).
-- **Per-posture scale** — defaults `1.75` tablet, `1.5` docked and laptop.
-- **Folio touchpad fix** — inhibited by default, with a guarded opt-in.
-- **Touchscreen on/off shortcut** — **Meta+Shift+T** turns touch off or back on in laptop
-  and desktop posture, with an on-screen confirmation.
-- **Live settings** — toggles in the optional [`z13gui-plus`](https://github.com/aic0d3r/z13gui-plus)
-  drawer apply without restarts.
+`z13-tablet-kit` watches dock, folio, and display hotplug events to switch between docked, laptop, and tablet postures with no kernel patches. Each posture change updates the touchscreen, display scale, rotation gate, and on-screen keyboard together.
 
 <br clear="right">
 
+> [!TIP]
+> **⭐ Star this repo on GitHub** if it saves you setup time on a Flow Z13, so other GZ302 Linux users can find it: [aic0d3r/z13-tablet-kit](https://github.com/aic0d3r/z13-tablet-kit).
+
 ## Quick start
 
-Arch / CachyOS (AUR), as your normal user. Stop any other Z13 hardware daemon first.
+Run these commands as your normal user on Arch or CachyOS after stopping any other Z13 hardware daemon:
 
 ```bash
 paru -S z13-tablet-kit iio-sensor-proxy   # pulls in z13ctl-plus-bin; optional: z13gui-plus-bin
@@ -54,50 +38,50 @@ systemctl --user enable --now z13ctl-plus.socket z13ctl-plus.service
 systemctl --user enable --now z13-tablet-switch.service z13-touch-scroll.service
 ```
 
-Then enable auto-rotate once: **Quick Settings → Auto-rotate → right-click → "Rotate only in
-tablet mode"**, and reboot (or re-attach the folio) so the folio touchpad rule applies.
-
-Other distros: see [Install from source](docs/INSTALL.md).
+Enable Plasma's rotation gate once via **Quick Settings > Auto-rotate > right-click > "Rotate only in tablet mode"**, then reboot or re-attach the folio so the touchpad udev rule takes effect. For other distros, source installs, verification, or removal, read [Install from source](docs/INSTALL.md).
 
 ## Posture model
 
-| Posture | Detected by | Touch | Tablet mode | Auto-rotate | Virtual keyboard |
+Priority runs `desktop > laptop > tablet`.
+
+| Posture | Trigger | Touch | Tablet mode | Auto-rotate | Virtual keyboard |
 |---|---|---|---|---|---|
-| **desktop** | dock hub `0b05:1ac1` or any external monitor | off¹ | off | off | off |
-| **laptop** | folio `0b05:1a30`, no dock | on² | off | off | off |
-| **tablet** | neither | on | **on** | **on** | **on** |
+| **desktop** | Dock hub `0b05:1ac1` or external display | off (default) | off | off | off |
+| **laptop** | Folio `0b05:1a30`, no dock | on (default) | off | off | off |
+| **tablet** | Neither attached | on | on | on | on |
 
-¹ Unless **Disable touchscreen on desktop** is turned off in `z13gui-plus`.
+If this fixes tablet mode on your Z13, [star the repo on GitHub](https://github.com/aic0d3r/z13-tablet-kit) or [sponsor the work](https://github.com/sponsors/aic0d3r).
 
-² Off when **Disable touchscreen in laptop mode** is turned on. Tablet posture always keeps touch on.
+## Features
 
-Priority: desktop > laptop > tablet. Posture comes from the folio, dock hub and connected
-displays, not from keyboards: a Bluetooth keyboard on a bare tablet still gets the on-screen
-keyboard, and a tablet on a TV is `desktop`.
+| Feature | Behavior | Status / control |
+|---|---|---|
+| Virtual tablet switch | Emits `SW_TABLET_MODE` only in tablet posture | Default |
+| On-screen keyboard | Sets `TouchOnly` in tablet mode and `Off` otherwise | Default |
+| SDDM login keyboard | Launches `plasma-keyboard` at the login screen | With `plasma-keyboard` |
+| Two-finger scroll | Sends wheel events in terminals and browsers | Default (`z13-touch-scroll`) |
+| Touch right-click | Opens a context menu after a ~650 ms two-finger hold | Opt-in in `z13gui-plus` |
+| Per-posture scale | Restores scale per posture (`1.75` tablet, `1.5` desktop/laptop) | Default (`Keep scale` opt-in) |
+| Folio touchpad block | Inhibits the jumping folio touchpad via udev | Default (`users` group opt-in) |
+| Touch toggle shortcut | Flips `desktop` or `laptop` touch with a Plasma OSD | `Meta+Shift+T` |
 
 ## Requirements
 
-- **KDE Plasma 6 / Wayland** and systemd. GNOME isn't supported: posture, touch and OSK
-  control go through KWin. (`z13ctl-plus` and `z13gui-plus` do run on GNOME.)
-- **[`z13ctl-plus`](https://github.com/aic0d3r/z13ctl-plus)** v2.7.0+ with its user socket
-  enabled. Hard dependency; the AUR package pulls it in.
-- `iio-sensor-proxy` (auto-rotate), `python-evdev` (touch scroll, tablet-mode switch).
-- `plasma-keyboard` (Plasma 6.7, recommended) or `maliit-keyboard` (AUR, legacy).
-- A udev `uaccess` rule grants touchscreen read access, so any program you run can read raw
-  touch positions, including taps on the on-screen keyboard.
+You need **KDE Plasma 6 on Wayland** with systemd, plus [`z13ctl-plus`](https://github.com/aic0d3r/z13ctl-plus) `v2.7.0+` with its user socket enabled (the AUR package pulls `z13ctl-plus-bin` in). Install `iio-sensor-proxy` for auto-rotate, `python-evdev` for touch scroll and the virtual switch, and `plasma-keyboard` (Plasma 6.7+, recommended) or `maliit-keyboard` (AUR, legacy) for the on-screen keyboard.
 
-Should work on any Plasma 6 / Wayland distro; the install steps target Arch / CachyOS.
+### Notes
+
+- Posture reads the dock hub (`0b05:1ac1`), the keyboard folio (`0b05:1a30`), and external DRM displays rather than generic keyboards, so a bare Z13 with a Bluetooth keyboard stays in `tablet` posture and any external display switches to `desktop`.
+- GNOME lacks the KWin D-Bus interfaces this kit uses for posture, touch, and on-screen keyboard control (`z13ctl-plus` and `z13gui-plus` run on GNOME).
+- Desktop touch defaults off, laptop touch defaults on, and tablet touch stays on; toggle `desktop` or `laptop` touch with `Meta+Shift+T` or in [`z13gui-plus`](https://github.com/aic0d3r/z13gui-plus) (`v2.9.0+`).
+- The udev `uaccess` rule grants raw touchscreen read access to your user session, so any program you run can read raw touch positions, including taps on the on-screen keyboard.
+- Tested on Arch and CachyOS; other Plasma 6 Wayland distros should work from source.
 
 ## Docs
 
-- [Architecture](docs/ARCHITECTURE.md) — the three-repo stack and each component
-- [Install from source, verify, uninstall](docs/INSTALL.md)
-- [Tips](docs/TIPS.md) — touch scrolling, context menus, Page Up/Down, auto-rotate quirks
-
-## Say thanks
-
-[Star it on GitHub](https://github.com/aic0d3r/z13-tablet-kit) or
-[sponsor me](https://github.com/sponsors/aic0d3r).
+- [Architecture](docs/ARCHITECTURE.md): the three-repo stack and how each component works
+- [Install from source, verify, uninstall](docs/INSTALL.md): non-Arch setup, service checks, and cleanup
+- [Tips](docs/TIPS.md): touch scrolling, context menus, Page Up/Down, and auto-rotate quirks
 
 ## License
 
